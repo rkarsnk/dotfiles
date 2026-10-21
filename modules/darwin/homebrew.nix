@@ -23,6 +23,7 @@
       "cocot"
       "openai/tools/softnet"
       "openai/tools/tart"
+      "ca-certificates"
     ];
 
     casks = [
