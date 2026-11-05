@@ -27,6 +27,7 @@
     ];
 
     casks = [
+      "appcleaner"
       "visual-studio-code"
       "ghostty"
       "macskk"

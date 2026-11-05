@@ -5,7 +5,7 @@
     ./emacs
     ./ghostty
     ./karabiner
-    ./opencode
+  #  ./opencode
     ./texlive
     ./azoo-key-skkserv
   ];
