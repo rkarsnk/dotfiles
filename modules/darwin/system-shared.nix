@@ -40,7 +40,7 @@ in
         NewWindowTarget = "Home";
       };
       dock = {
-        autohide = true;
+        autohide = false;
         show-recents = false;
         orientation = "left";
       };
