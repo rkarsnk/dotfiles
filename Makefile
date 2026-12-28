@@ -7,7 +7,7 @@ update:
 
 # Build the system configuration without applying it yet.
 .PHONY: darwin-build
-darwin-build: update
+darwin-build: 
 	darwin-rebuild build --flake .#$(HOSTNAME)
 
 # Apply the system configuration (requires sudo password).
