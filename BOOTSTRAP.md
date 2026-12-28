@@ -33,18 +33,30 @@ xcode-select --install
 
 GUI のダイアログに従ってインストールし、完了後に `xcode-select -p` でパスが表示されることを確認します。
 
-## 3. Determinate Nix をインストールする
+## 3. Nix（公式インストーラ）をインストールする
 
-この構成は [modules/darwin/system-shared.nix](modules/darwin/system-shared.nix) で `nix.enable = false;` にしており、Nix 本体の管理は Determinate Nix に任せる前提です。
+Determinate Nix ではなく、nixos.org の公式インストーラでマルチユーザー（daemon）インストールします。
 
 ```bash
-curl --proto '=https' --tlsv1.2 -sSf -L https://install.determinate.systems/nix | sh -s -- install
+sh <(curl --proto '=https' --tlsv1.2 -L https://nixos.org/nix/install) --daemon
 ```
 
-インストール後、新しいターミナルを開いて確認します。
+インストール後、**新しいターミナルを開いて**確認します（既存のシェルには PATH が反映されません）。
 
 ```bash
 nix --version
+```
+
+### flakes を有効化する
+
+公式インストーラは `nix-command` / `flakes` を有効にしません。
+[modules/darwin/system-shared.nix](modules/darwin/system-shared.nix) には `nix.settings.experimental-features = "nix-command flakes";` がありますが、同ファイルで `nix.enable = false;` にしているため nix-darwin は `/etc/nix/nix.conf` を管理せず、この設定は反映されません。
+そのため、`/etc/nix/nix.conf` に手動で追記します（手順 7 の `nix run` と以降の `nix` / `darwin-rebuild` で必要）。
+
+```bash
+echo 'experimental-features = nix-command flakes' | sudo tee -a /etc/nix/nix.conf
+sudo launchctl kickstart -k system/org.nixos.nix-daemon   # daemon に設定を読み直させる
+nix flake --help >/dev/null && echo "flakes OK"
 ```
 
 ## 4. Homebrew をインストールする
