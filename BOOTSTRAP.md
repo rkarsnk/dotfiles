@@ -51,7 +51,7 @@ nix --version
 
 公式インストーラは `nix-command` / `flakes` を有効にしません。
 [modules/darwin/system-shared.nix](modules/darwin/system-shared.nix) には `nix.settings.experimental-features = "nix-command flakes";` がありますが、同ファイルで `nix.enable = false;` にしているため nix-darwin は `/etc/nix/nix.conf` を管理せず、この設定は反映されません。
-そのため、`/etc/nix/nix.conf` に手動で追記します（手順 7 の `nix run` と以降の `nix` / `darwin-rebuild` で必要）。
+そのため、`/etc/nix/nix.conf` に手動で追記します（手順 8 の `nix run` と以降の `nix` / `darwin-rebuild` で必要）。
 
 ```bash
 echo 'experimental-features = nix-command flakes' | sudo tee -a /etc/nix/nix.conf
@@ -69,15 +69,27 @@ nix-darwin の `homebrew` モジュール（[modules/darwin/homebrew.nix](module
 
 `/opt/homebrew/bin/brew --version` で確認します（PATH は nix-darwin 適用後に `environment.systemPath` で通ります）。
 
-## 5. App Store にサインインする（masApps の前提）
+## 5. 1Password を先に入れてサインインする
+
+次の手順で App Store のパスワードを 1Password から入力できるよう、`1password` cask だけを先に Homebrew で入れてサインインしておきます。
+（`1password` は [modules/darwin/homebrew.nix](modules/darwin/homebrew.nix) の casks にも含まれているため、初回 switch ではインストール済みとして扱われます。）
+
+```bash
+/opt/homebrew/bin/brew install --cask 1password
+```
+
+インストールした 1Password を起動してサインインします。
+
+## 6. App Store にサインインする（masApps の前提）
 
 [modules/darwin/homebrew.nix](modules/darwin/homebrew.nix) の `masApps` は `mas` 経由で Mac App Store からインストールするため、**初回の darwin switch より前に** App Store.app を開いて Apple アカウントでサインインしておきます。
 サインインしていないと、switch 中の masApps のインストールで失敗します。
+（万一サインインせずに switch して masApps が失敗した場合は、App Store にサインインしてから switch を再実行してください。）
 
 > [!NOTE]
 > `masApps` に Xcode を含めているため、初回 switch は Xcode のダウンロード分だけ時間がかかります。
 
-## 6. dotfiles を `~/.dotfiles` に clone する
+## 7. dotfiles を `~/.dotfiles` に clone する
 
 この時点では `~/.ssh` を復元していないため、HTTPS で clone します。
 
@@ -88,7 +100,7 @@ cd ~/.dotfiles
 
 （`~/.ssh` を手順 10 で復元した後、必要なら `git remote set-url origin git@github.com:rkarsnk/dotfiles.git` で SSH に戻します。）
 
-## 7. 初回の darwin switch
+## 8. 初回の darwin switch
 
 初回は `darwin-rebuild` コマンドがまだ存在しないため、`make darwin-switch` は使えません（`darwin-build` ターゲットが `darwin-rebuild build` を呼ぶため）。
 `nix run` で nix-darwin を直接実行します。flake の `nix-darwin` input（`nix-darwin-26.05`）と同じブランチを指定します。
@@ -109,7 +121,7 @@ sudo nix run nix-darwin/nix-darwin-26.05#darwin-rebuild -- switch --flake .#MacM
 make darwin-switch    # darwin-build → sudo darwin-rebuild switch --flake .#$(LocalHostName)
 ```
 
-## 8. home-manager を適用する
+## 9. home-manager を適用する
 
 ```bash
 cd ~/.dotfiles
@@ -117,10 +129,6 @@ make home-switch      # home-manager switch -b bak --flake .#rkarsnk@$(LocalHost
 ```
 
 既存のファイルと衝突した場合は `-b bak` により `*.bak` としてバックアップされます。
-
-## 9. 1Password にサインインする
-
-cask でインストールされた 1Password を起動してサインインします。あわせて Safari を開き、masApps でインストールされた「1Password for Safari」拡張を有効化します。
 
 ## 10. `~/.ssh` を Time Machine から復元する
 
@@ -137,6 +145,7 @@ ssh -T git@github.com   # GitHub への接続確認
 
 ## 11. 仕上げ
 
-- 必要なら dotfiles の remote を SSH に切り替える（手順 6 の注記を参照）
+- Safari を開き、masApps でインストールされた「1Password for Safari」拡張を有効化する
+- 必要なら dotfiles の remote を SSH に切り替える（手順 7 の注記を参照）
 - Karabiner-Elements / macSKK など、権限（アクセシビリティ・入力監視など）の許可を求めるアプリはシステム設定で許可する
 - Xcode を初回起動するか `sudo xcodebuild -license accept` でライセンスに同意する
