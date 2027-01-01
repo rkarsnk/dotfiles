@@ -49,6 +49,7 @@
       "xquartz"
       "zed"
       "zoom"
+      "nextdns-app"
     ];
 
     # Mac App Store アプリ（mas 経由。事前に App Store へのサインインが必要）
@@ -58,7 +59,6 @@
       "Ghostery AdBlocker for Privacy" = 6504861501;
       "Kindle" = 302584613;
       "LINE" = 539883307;
-      "NextDNS" = 1464122853;
       "Slack" = 803453959;
       "Xcode" = 497799835;
     };
