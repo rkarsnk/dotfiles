@@ -38,6 +38,7 @@
 - [Makefile](Makefile) — `darwin-build` / `darwin-switch` / `home-build` / `home-switch` / `update` の各コマンド
 - [devshell.nix](devshell.nix) / [package.nix](package.nix) — 開発シェルとパッケージ定義
 - [TODO.md](TODO.md) — 移行作業の進捗管理
+- [BOOTSTRAP.md](BOOTSTRAP.md) — 新規Mac初期化後に、この dotfiles を初めて適用するまでのブートストラップ手順
 
 ## モジュールの役割と使い分け
 
